@@ -26,4 +26,6 @@ while 1:
     elif choice == "e":
         break
 
+    
+
 print(list)

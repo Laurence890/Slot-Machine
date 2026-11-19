@@ -1,5 +1,5 @@
 import os
-from colorama import Fore, Back, Style
+# from colorama import Fore, Back, Style
 import random
 
 def spin():
@@ -25,6 +25,7 @@ while 1:
             break
     elif choice == "e":
         break
+
 
     
 

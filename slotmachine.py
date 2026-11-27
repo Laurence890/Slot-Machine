@@ -11,7 +11,8 @@ def spin():
     return spin_result
 
 def break_time():
-    print("would you like to play again?")
+    print("\n")
+    print("Would you like to play again?")
     x = input("Press y to play again or n to exit: ")
     if x == "y":
         return True
@@ -25,12 +26,25 @@ def payout(spin_result, bet):
         return 0
 
 
-# def animate_balance():
+def animate_balance(balance, winnings):
+    for credits in range(balance, balance + winnings + 1):
+        print(f"\rCurrent Balance: {credits}", end="")
+        time.sleep(0.05)
 
+    balance += winnings
 
-balance = 100
+    for i in range(3):
+        print("\r" + " " * 30, end="")
+        time.sleep(0.5)
+        
+        print(f"\rCurrent Balance: {balance}", end="")
+        time.sleep(0.5)
+    
+    return balance  
 
-while balance > 0:
+balance = 1000
+
+while 1:
     os.system("cls")
     print("****************************")
     print("Welcome to the Slot Machine!")
@@ -39,14 +53,15 @@ while balance > 0:
     bet = int(input("Enter your bet amount: "))
 
     if bet > balance:
-        print("You got no munnies!")
+        print("Insufficient funds!")
         continue
     elif bet <= 0:
         print("Must be greater than 0!")
         continue
 
-    balance = balance - bet
+    balance -= bet
     spin_result = spin()
     print(" | ".join(spin_result))
-    balance += payout(spin_result, bet)
+    winnings = payout(spin_result, bet)
+    balance = animate_balance(balance, winnings)
     break_time()

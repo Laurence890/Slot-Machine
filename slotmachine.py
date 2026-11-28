@@ -61,15 +61,6 @@ def animate_balance(balance, winnings):
     
     return balance 
 
-# def break_time():
-#     x = input("Press ENTER to spin again, otherwise press 'q' to quit")
-#     if x == "":
-#         # bet = bet
-#         os.system("cls")
-#         return True
-#     else:
-#         return False
-
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
         print("You won!")
@@ -120,8 +111,3 @@ while 1:
     winnings = payout(spin_result, current_bet)
     balance = animate_balance(balance, winnings)
     move_cursor(19, 10)
-    # # resume = break_time()
-    # if resume == True:
-    #     continue
-    # else:
-    #     break

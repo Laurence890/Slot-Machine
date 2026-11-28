@@ -3,11 +3,22 @@ import os
 import random
 import time
 import msvcrt
+import pygame
+
+def bgm():
+    pygame.mixer.init()
+    pygame.mixer.music.load("music/paradise.mp3")
+    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.play(-1)
 
 symbols = ['7', '@', '$', '%', '&']
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
+
+def clear_row(row, column):
+    move_cursor(row, column)
+    print("\033[2K", end="") # clear row
 
 def draw_block(row, column, lines):
     for index, text in enumerate(lines):
@@ -80,11 +91,6 @@ def payout(spin_result, bet):
         print("You lost!")
         return 0
 
-def clear_row(row, column):
-    move_cursor(row, column)
-    print("\033[2K", end="") # clear row
- 
-
 balance = 1000
 current_bet = 3
 os.system('cls')
@@ -95,6 +101,8 @@ draw_block(12,10, [
     "@ | 7 | &",
     "---------------"
 ])
+
+bgm()
 
 while 1:
     draw_block(5, 10, [

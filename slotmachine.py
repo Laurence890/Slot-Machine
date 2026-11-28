@@ -42,6 +42,7 @@ def animate_spin(spin_result):
         time.sleep(0.10)
 
 def animate_balance(balance, winnings):
+    print("\033[?25l", end="", flush=True)
     for credits in range(balance, balance + winnings + 1):
         move_cursor(7,10)
         print(f"Current Balance: {credits}", end="")
@@ -52,23 +53,22 @@ def animate_balance(balance, winnings):
     for i in range(3):
         move_cursor(7,10)
         print("" + " " * 30, end="")
-        time.sleep(0.5)
+        time.sleep(0.25)
 
         move_cursor(7,10)
         print(f"Current Balance: {balance}", end="")
-        time.sleep(0.5)
+        time.sleep(0.25)
     
     return balance 
 
-def break_time():
-    print("\n")
-    print("Would you like to play again?")
-    x = input("Press ENTER to spin again, otherwise press 'q' to quit")
-    if x == "":
-        os.system("cls")
-        return True
-    else:
-        return False
+# def break_time():
+#     x = input("Press ENTER to spin again, otherwise press 'q' to quit")
+#     if x == "":
+#         # bet = bet
+#         os.system("cls")
+#         return True
+#     else:
+#         return False
 
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
@@ -77,9 +77,14 @@ def payout(spin_result, bet):
     else:
         print("You lost!")
         return 0
+
+def clear_row(row, column):
+    move_cursor(row, column)
+    print("\033[2K", end="", flush=True) # clear row
  
 
 balance = 1000
+current_bet = 3
 os.system('cls')
 
 while 1:
@@ -87,28 +92,36 @@ while 1:
         "****************************",
         "Welcome to the Slot Machine!",
         f"Current balance: {balance}",
+        f"Current bet: {current_bet}",
         "****************************"
     ])
+    
+    move_cursor(18,10)
+    choice = str(input("Press 'Enter' to spin or press 'e' place a different bet: "))
+    if choice == "":
+        clear_row(18,10)
+    elif choice == "e":
+        clear_row(18,10)
+        current_bet = int(input("Enter new bet: "))
+        clear_row(18,10)
 
-    move_cursor(10,10)
-    bet = int(input("> Bet: "))
-    print("\033[?25l", end="", flush=True)
+   
 
-    if bet > balance:
+    if current_bet > balance:
         print("Insufficient funds!")
-        continue
-    elif bet <= 0:
+        
+    elif current_bet <= 0:
         print("Must be greater than 0!")
         continue
 
-    balance -= bet
+    balance -= current_bet
     spin_result = spin()
     animate_spin(spin_result)
-    winnings = payout(spin_result, bet)
+    winnings = payout(spin_result, current_bet)
     balance = animate_balance(balance, winnings)
     move_cursor(19, 10)
-    resume = break_time()
-    if resume == True:
-        continue
-    else:
-        break
+    # # resume = break_time()
+    # if resume == True:
+    #     continue
+    # else:
+    #     break

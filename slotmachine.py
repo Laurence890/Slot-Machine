@@ -3,12 +3,44 @@ import os
 import random
 import time
 
+symbols = ['7', '!', '$', '#', '@']
+
+def move_cursor(row, column):
+    print(f"\033[{row};{column}H", end="", flush=True)
+
+def draw_block(row, column, lines):
+    for index, text in enumerate(lines):
+        move_cursor(row + index, column)
+        print(text)
+
 def spin():
-    symbols = ['7', '!', '$', '#', '@']
-    spin_result = []
+    spin_result = []    
     for i in range(3):
         spin_result.append(random.choice(symbols))
     return spin_result
+
+def animate_spin(spin_result):
+    j = 0
+    k = 0
+    l = 0
+    for i in range(30):
+        #os.system("cls")
+        if j < 10:
+            j += 1
+        if k < 20:
+            k += 1
+        if l < 30:
+            l += 1
+
+        draw_block(12, 10, [
+            "---------------",
+            f"{symbols[j % len(symbols)]} |  {symbols[(k + 1) % len(symbols)]}  |  {symbols[(l + 2) % len(symbols)]}",
+            f"{symbols[(j + 1) % len(symbols)]} |  {symbols[(k + 2) % len(symbols)]}  |  {symbols[l % len(symbols)]}",
+            f"{symbols[(j + 2) % len(symbols)]} |  {symbols[k % len(symbols)]}  |  {symbols[(l + 1) % len(symbols)]}",
+            "---------------"
+        ])
+
+        time.sleep(0.20)
 
 def break_time():
     print("\n")
@@ -42,14 +74,21 @@ def animate_balance(balance, winnings):
     
     return balance  
 
+# print("\033[?25l", end="", flush=True)
 balance = 1000
+os.system('cls')
 
 while 1:
-    os.system("cls")
-    print("****************************")
-    print("Welcome to the Slot Machine!")
-    print(f"Current balance: {balance}")
-    print("****************************")
+    #os.system('cls')
+
+    draw_block(5, 10, [
+        "****************************",
+        "Welcome to the Slot Machine!",
+        f"Current balance: {balance}",
+        "****************************"
+    ])
+
+    move_cursor(10,10)
     bet = int(input("Enter your bet amount: "))
 
     if bet > balance:
@@ -61,6 +100,7 @@ while 1:
 
     balance -= bet
     spin_result = spin()
+    animate_spin(spin_result)
     print(" | ".join(spin_result))
     winnings = payout(spin_result, bet)
     balance = animate_balance(balance, winnings)

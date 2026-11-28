@@ -2,6 +2,7 @@ import os
 # from colorama import Fore, Back, Style
 import random
 import time
+import msvcrt
 
 symbols = ['7', '@', '$', '%', '&']
 
@@ -33,18 +34,18 @@ def animate_spin(spin_result):
 
         draw_block(12, 10, [
             "---------------",
-            f"{symbols[j % len(symbols)]} |  {symbols[(k + 1) % len(symbols)]}  |  {symbols[(l + 2) % len(symbols)]}",
-            f"{symbols[(j + 1) % len(symbols)]} |  {symbols[(k + 2) % len(symbols)]}  |  {symbols[l % len(symbols)]}",
-            f"{symbols[(j + 2) % len(symbols)]} |  {symbols[k % len(symbols)]}  |  {symbols[(l + 1) % len(symbols)]}",
+            f"{symbols[j % len(symbols)]} | {symbols[(k + 1) % len(symbols)]} | {symbols[(l + 2) % len(symbols)]}",
+            f"{symbols[(j + 1) % len(symbols)]} | {symbols[(k + 2) % len(symbols)]} | {symbols[l % len(symbols)]}",
+            f"{symbols[(j + 2) % len(symbols)]} | {symbols[k % len(symbols)]} | {symbols[(l + 1) % len(symbols)]}",
             "---------------"
         ])
 
         time.sleep(0.10)
 
-def animate_balance(balance, winnings):
-    print("\033[?25l", end="", flush=True)
+def animate_winnings(balance, winnings):
+    # print("\033[?25l", end="", flush=True)
     for credits in range(balance, balance + winnings + 1):
-        move_cursor(7,10)
+        clear_row(7,10)
         print(f"Current Balance: {credits}", end="")
         time.sleep(0.05)
 
@@ -59,7 +60,17 @@ def animate_balance(balance, winnings):
         print(f"Current Balance: {balance}", end="")
         time.sleep(0.25)
     
-    return balance 
+    return balance
+
+def deduct_balance(balance, current_bet):
+    # print("\033[?25l", end="", flush=True)
+    for credits in range(balance, balance - current_bet - 1, -1):
+        clear_row(7,10)
+        print(f"Current Balance: {credits}", end="")
+        time.sleep(0.05)
+
+    balance -= current_bet
+    return balance
 
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
@@ -71,23 +82,32 @@ def payout(spin_result, bet):
 
 def clear_row(row, column):
     move_cursor(row, column)
-    print("\033[2K", end="", flush=True) # clear row
+    print("\033[2K", end="") # clear row
  
 
 balance = 1000
 current_bet = 3
 os.system('cls')
+draw_block(12,10, [
+    "---------------",
+    "7 | @ | #",
+    "& | # | $",
+    "@ | 7 | &",
+    "---------------"
+])
 
 while 1:
     draw_block(5, 10, [
         "****************************",
         "Welcome to the Slot Machine!",
-        f"Current balance: {balance}",
+        f"Current Balance: {balance}",
         f"Current bet: {current_bet}",
         "****************************"
     ])
     
     move_cursor(18,10)
+    while msvcrt.kbhit():
+        msvcrt.getch()
     choice = str(input("Press 'Enter' to spin or press 'e' place a different bet: "))
     if choice == "":
         clear_row(18,10)
@@ -95,19 +115,22 @@ while 1:
         clear_row(18,10)
         current_bet = int(input("Enter new bet: "))
         clear_row(18,10)
-
-   
+        clear_row(8,10) # update current_bet print statement
+        print(f"Current bet: {current_bet}")
 
     if current_bet > balance:
         print("Insufficient funds!")
+        continue
         
     elif current_bet <= 0:
         print("Must be greater than 0!")
         continue
 
-    balance -= current_bet
+    clear_row(17,1)
+    # balance -= current_bet
+    balance = deduct_balance(balance, current_bet)
     spin_result = spin()
     animate_spin(spin_result)
     winnings = payout(spin_result, current_bet)
-    balance = animate_balance(balance, winnings)
+    balance = animate_winnings(balance, winnings)
     move_cursor(19, 10)

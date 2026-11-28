@@ -3,7 +3,7 @@ import os
 import random
 import time
 
-symbols = ['7', '!', '$', '#', '@']
+symbols = ['7', '@', '$', '%', '&']
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
@@ -23,13 +23,12 @@ def animate_spin(spin_result):
     j = 0
     k = 0
     l = 0
-    for i in range(30):
-        #os.system("cls")
-        if j < 10:
+    for i in range(35):
+        if j < 10 or symbols[(j + 1) % len(symbols)] != spin_result[0]:
             j += 1
-        if k < 20:
+        if k < 20 or symbols[(k + 2) % len(symbols)] != spin_result[1]:
             k += 1
-        if l < 30:
+        if l < 30 or symbols[l % len(symbols)] != spin_result[2]:
             l += 1
 
         draw_block(12, 10, [

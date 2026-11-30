@@ -11,7 +11,7 @@ def bgm():
     pygame.mixer.music.set_volume(0.3)
     pygame.mixer.music.play(-1)
 
-symbols = ['7', '@', '$', '%', '&']
+symbols = ['7', '@', '$', '!', '?', '*', '%', '&']
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
@@ -26,8 +26,8 @@ def draw_block(row, column, lines):
         print(text)
 
 def spin():
-    # symbols = ['7', '@', '$', '%', '&']
-    weighted_distribution = [5, 10, 20, 25, 40]
+    # symbols = ['7', '@', '$', '!', '?', '*', '%', '&']
+    weighted_distribution = [2, 3, 5, 5, 5, 15, 25, 40]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -35,7 +35,7 @@ def animate_spin(spin_result):
     j = 0
     k = 0
     l = 0
-    for i in range(35):
+    for i in range(37):
         if j < 10 or symbols[(j + 1) % len(symbols)] != spin_result[0]:
             j += 1
         if k < 20 or symbols[(k + 2) % len(symbols)] != spin_result[1]:
@@ -93,6 +93,9 @@ def payout(spin_result, bet):
 
 balance = 1000
 current_bet = 3
+width = os.get_terminal_size().columns
+title = "Go Big or Go Home!"
+title_len = len(title)
 os.system('cls')
 draw_block(12,10, [
     "---------------",
@@ -102,9 +105,17 @@ draw_block(12,10, [
     "---------------"
 ])
 
+# draw_block(1, (width - title_len) // 2 + 1, [
+#         "*******************"
+#     ])
+
 bgm()
 
 while 1:
+    draw_block(1, (width - title_len) // 2 + 1, [
+        f"* * * * {title} * * * *"
+    ])
+
     draw_block(5, 10, [
         "****************************",
         "Welcome to the Slot Machine!",
@@ -116,15 +127,17 @@ while 1:
     move_cursor(18,10)
     while msvcrt.kbhit():
         msvcrt.getch()
-    choice = str(input("Press 'Enter' to spin or press 'e' place a different bet: "))
+    choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
     if choice == "":
         clear_row(18,10)
-    elif choice == "e":
+    elif choice.capitalize() == "B":
         clear_row(18,10)
         current_bet = int(input("Enter new bet: "))
         clear_row(18,10)
         clear_row(8,10) # update current_bet print statement
         print(f"Current bet: {current_bet}")
+    elif choice.capitalize() == "Q":
+        break
 
     if current_bet > balance:
         print("Insufficient funds!")

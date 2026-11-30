@@ -90,6 +90,7 @@ def payout(spin_result, bet):
     else:
         print("You lost!")
         return 0
+    
 
 balance = 1000
 current_bet = 3

@@ -25,8 +25,8 @@ def draw_block(row, column, lines):
         print(text)
 
 def spin():
-    # symbols = ['7', '@', '$', '!', '?', '*', '%', '&']
-    weighted_distribution = [2, 3, 5, 5, 5, 15, 25, 40]
+    # symbols = ['7', '@', '$', '!', '?', '*']
+    weighted_distribution = [6, 6, 7, 10, 22, 49]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -43,11 +43,13 @@ def animate_spin(spin_result):
             l += 1
 
         draw_block(12, 50, [
-            "-----------",
-            f"{symbols[j % len(symbols)]} | {symbols[(k + 1) % len(symbols)]} | {symbols[(l + 2) % len(symbols)]}",
-            f"{symbols[(j + 1) % len(symbols)]} | {symbols[(k + 2) % len(symbols)]} | {symbols[l % len(symbols)]}",
-            f"{symbols[(j + 2) % len(symbols)]} | {symbols[k % len(symbols)]} | {symbols[(l + 1) % len(symbols)]}",
-            "-----------",
+            "-" * 25,
+            f"|   {symbols[j % len(symbols)]}   |   {symbols[(k + 1) % len(symbols)]}   |   {symbols[(l + 2) % len(symbols)]}   |",
+            "|       |       |       |",
+            f"|   {symbols[(j + 1) % len(symbols)]}   |   {symbols[(k + 2) % len(symbols)]}   |   {symbols[l % len(symbols)]}   |",
+            "|       |       |       |",
+            f"|   {symbols[(j + 2) % len(symbols)]}   |   {symbols[k % len(symbols)]}   |   {symbols[(l + 1) % len(symbols)]}   |",
+            "-" * 25,
         ])
 
         time.sleep(0.10)
@@ -91,25 +93,20 @@ def payout(spin_result, bet):
         return 0
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
-           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.LIGHTYELLOW_EX + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL, 
-           Fore.WHITE + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
+           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
 balance = 1000
 current_bet = 3
 width = os.get_terminal_size().columns
 title = "Go Big or Go Home!"
 title_len = len(title)
 os.system('cls')
-draw_block(12, 50, [
-    "-----------",
-    f"{symbols[0]} | {symbols[1]} | {symbols[2]}",
-    f"{symbols[3]} | {symbols[4]} | {symbols[5]}",
-    f"{symbols[6]} | {symbols[7]} | {symbols[1]}",
-    "-----------"
-])
-
-# draw_block(1, (width - title_len) // 2 + 1, [
-#         "*******************"
-#     ])
+# draw_block(12, 50, [
+#     "-----------",
+#     f"{symbols[0]} | {symbols[1]} | {symbols[2]}",
+#     f"{symbols[3]} | {symbols[4]} | {symbols[5]}",
+#     f"{symbols[5]} | {symbols[2]} | {symbols[1]}",
+#     "-----------"
+# ])
 
 bgm()
 
@@ -125,17 +122,17 @@ while 1:
         "----------------------------"
     ])
     
-    move_cursor(18,40) # cursor aligned with slot machine
+    move_cursor(25,40) # cursor aligned with slot machine
     while msvcrt.kbhit():
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
     choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
     if choice == "":
-        clear_row(18,10)
+        clear_row(25,10)
     elif choice.capitalize() == "B":
-        clear_row(18,40)
+        clear_row(25,40)
         current_bet = int(input("Enter new bet: "))
-        clear_row(18,10)
+        clear_row(25,10)
         clear_row(3,1) # update current_bet print statement
         print(f"Current Bet: {current_bet}")
     elif choice.capitalize() == "Q":

@@ -42,7 +42,7 @@ def animate_spin(spin_result):
         if l < 30 or symbols[l % len(symbols)] != spin_result[2]:
             l += 1
 
-        draw_block(9, 50, [
+        draw_block(9, 40, [
             "-" * 25,
             "|                       |",
             f"|      {slot_machine_msg}     |",
@@ -85,7 +85,7 @@ def deduct_balance(balance, current_bet):
     for credits in range(balance, balance - current_bet - 1, -1):
         clear_row(2,1) # cursor aligned with the current balance
         print(f"Current Balance: {credits}", end="")
-        time.sleep(0.05)
+        time.sleep(0.1)
 
     balance -= current_bet
     return balance
@@ -119,10 +119,11 @@ bgm()
 
 while 1:
     draw_block(1, 1, [
-        "----------------------------",
+        "-" * 25,
         f"Current Balance: {balance}",
+        "                       ",
         f"Current Bet: {current_bet}",
-        "----------------------------"
+        "-" * 25
     ])
     
     move_cursor(25,40) # cursor aligned with slot machine
@@ -136,7 +137,7 @@ while 1:
         clear_row(25,40)
         current_bet = int(input("Enter new bet: "))
         clear_row(25,10)
-        clear_row(3,1) # update current_bet print statement
+        clear_row(4,1) # update current_bet print statement
         print(f"Current Bet: {current_bet}")
     elif choice.capitalize() == "Q":
         break

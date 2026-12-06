@@ -42,14 +42,20 @@ def animate_spin(spin_result):
         if l < 30 or symbols[l % len(symbols)] != spin_result[2]:
             l += 1
 
-        draw_block(12, 50, [
+        draw_block(9, 50, [
             "-" * 25,
+            "|                       |",
+            f"|      {slot_machine_msg}     |",
+            "|                       |",
+            "-" * 25,
+            "|       |       |       |",
             f"|   {symbols[j % len(symbols)]}   |   {symbols[(k + 1) % len(symbols)]}   |   {symbols[(l + 2) % len(symbols)]}   |",
             "|       |       |       |",
             f"|   {symbols[(j + 1) % len(symbols)]}   |   {symbols[(k + 2) % len(symbols)]}   |   {symbols[l % len(symbols)]}   |",
             "|       |       |       |",
             f"|   {symbols[(j + 2) % len(symbols)]}   |   {symbols[k % len(symbols)]}   |   {symbols[(l + 1) % len(symbols)]}   |",
-            "-" * 25,
+            "|       |       |       |",
+            "-" * 25
         ])
 
         time.sleep(0.10)
@@ -94,6 +100,7 @@ def payout(spin_result, bet):
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
+slot_machine_msg = Fore.LIGHTYELLOW_EX + "Spin To Win!" + Style.RESET_ALL
 balance = 1000
 current_bet = 3
 width = os.get_terminal_size().columns
@@ -111,10 +118,6 @@ os.system('cls')
 bgm()
 
 while 1:
-    draw_block(1, (width - title_len) // 2 + 1, [
-        f"* * * * {title} * * * *"
-    ])
-
     draw_block(1, 1, [
         "----------------------------",
         f"Current Balance: {balance}",
@@ -146,11 +149,11 @@ while 1:
         print("Must be greater than 0!")
         continue
 
-    clear_row(17,1)
+    clear_row(25,1)
     # balance -= current_bet
     balance = deduct_balance(balance, current_bet)
     spin_result = spin()
     animate_spin(spin_result)
     winnings = payout(spin_result, current_bet)
     balance = animate_winnings(balance, winnings)
-    move_cursor(19, 10)
+    move_cursor(25, 10)

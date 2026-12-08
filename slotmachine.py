@@ -9,13 +9,13 @@ import pygame
 def bgm():
     pygame.mixer.init()
     pygame.mixer.music.load("music/paradise.mp3")
-    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.set_volume(0.1)
     pygame.mixer.music.play(-1)
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
 
-def clear_row(row, column):
+def clear_row(row, column): # doesnt consider the column, only row
     move_cursor(row, column)
     print("\033[2K", end="") # clear row
 
@@ -26,7 +26,7 @@ def draw_block(row, column, lines):
 
 def spin():
     # symbols = ['7', '@', '$', '!', '?', '*']
-    weighted_distribution = [6, 6, 7, 10, 22, 49]
+    weighted_distribution = [2, 2, 1, 26, 25, 45]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -93,6 +93,7 @@ def deduct_balance(balance, current_bet):
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
         print("You won!")
+        # if spin_result[0] = 
         return bet * 10
     else:
         print("You lost!")
@@ -107,17 +108,37 @@ width = os.get_terminal_size().columns
 title = "Go Big or Go Home!"
 title_len = len(title)
 os.system('cls')
-# draw_block(12, 50, [
-#     "-----------",
-#     f"{symbols[0]} | {symbols[1]} | {symbols[2]}",
-#     f"{symbols[3]} | {symbols[4]} | {symbols[5]}",
-#     f"{symbols[5]} | {symbols[2]} | {symbols[1]}",
-#     "-----------"
-# ])
+draw_block(9, 40, [
+     "-" * 25,
+    "|                       |",
+    f"|      {slot_machine_msg}     |",
+    "|                       |",
+    "-" * 25,
+    "|       |       |       |",
+    f"|   {symbols[0]}   |   {symbols[1]}   |   {symbols[2]}   |",
+    "|       |       |       |",
+    f"|   {symbols[3]}   |   {symbols[4]}   |   {symbols[5]}   |",
+    "|       |       |       |",
+    f"|   {symbols[1]}   |   {symbols[2]}   |   {symbols[3]}   |",
+    "|       |       |       |",
+    "-" * 25
+])
+draw_block(10, 65, [
+    Fore.LIGHTRED_EX + "     #####" + Style.RESET_ALL,
+    Fore.LIGHTRED_EX + "    #######" + Style.RESET_ALL,
+    Fore.LIGHTRED_EX + "    #######" + Style.RESET_ALL,
+    Fore.LIGHTRED_EX + "     #####" + Style.RESET_ALL,
+    "       |",
+    "       |",
+    "       |",
+    "       |",
+    "_______|"
+])
 
 bgm()
 
 while 1:
+    clear_row(2,1)
     draw_block(1, 1, [
         "-" * 25,
         f"Current Balance: {balance}",
@@ -126,21 +147,41 @@ while 1:
         "-" * 25
     ])
     
-    move_cursor(25,40) # cursor aligned with slot machine
+    move_cursor(23,33) # cursor aligned with slot machine
     while msvcrt.kbhit():
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
-    choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
-    if choice == "":
-        clear_row(25,10)
-    elif choice.capitalize() == "B":
-        clear_row(25,40)
-        current_bet = int(input("Enter new bet: "))
-        clear_row(25,10)
-        clear_row(4,1) # update current_bet print statement
-        print(f"Current Bet: {current_bet}")
-    elif choice.capitalize() == "Q":
-        break
+    try:
+        choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
+
+        if choice not in ["", "B", "b", "Q", "q"]:
+            print("\033[?25l", end="", flush=True)
+            raise ValueError("Invalid input! Please choose 1 option from the menu!")
+
+        if choice == "":
+            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+        elif choice.capitalize() == "B":
+            clear_row(23,33) # column is 33 to return cursor to menu
+
+            try:
+                current_bet = int(input("Enter new bet: "))
+            except ValueError:
+                print("\033[?25l", end="", flush=True)
+                raise ValueError("Please enter an integer for the bet amount!")
+            
+            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+            clear_row(4,1) # update current_bet print statement
+            print(f"Current Bet: {current_bet}")
+        elif choice.capitalize() == "Q":
+            break
+
+    except ValueError as e:
+            clear_row(23,1) # clears the menu prompt first before printing the error message
+            move_cursor(23, 33)
+            print(e)
+            time.sleep(3)
+            clear_row(23,1)
+            continue
 
     if current_bet > balance:
         print("Insufficient funds!")
@@ -150,7 +191,7 @@ while 1:
         print("Must be greater than 0!")
         continue
 
-    clear_row(25,1)
+    clear_row(23,33)
     # balance -= current_bet
     balance = deduct_balance(balance, current_bet)
     spin_result = spin()

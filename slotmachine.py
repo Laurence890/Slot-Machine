@@ -8,7 +8,7 @@ import pygame
 
 def bgm():
     pygame.mixer.init()
-    pygame.mixer.music.load("music/paradise.mp3")
+    pygame.mixer.music.load("music/casinopolis.mp3")
     pygame.mixer.music.set_volume(0.1)
     pygame.mixer.music.play(-1)
 
@@ -26,7 +26,7 @@ def draw_block(row, column, lines):
 
 def spin():
     # symbols = ['7', '@', '$', '!', '?', '*']
-    weighted_distribution = [2, 2, 1, 26, 25, 45]
+    weighted_distribution = [1, 1, 1, 2, 1, 94]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -85,29 +85,95 @@ def deduct_balance(balance, current_bet):
     for credits in range(balance, balance - current_bet - 1, -1):
         clear_row(2,1) # cursor aligned with the current balance
         print(f"Current Balance: {credits}", end="")
-        time.sleep(0.1)
+        time.sleep(0.05)
 
     balance -= current_bet
     return balance
 
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
-        print("You won!")
-        # if spin_result[0] = 
-        return bet * 10
-    else:
-        print("You lost!")
+        if spin_result[0] == symbols[0]: # 7
+            return bet * 50
+        elif spin_result[0] == symbols[1]: # @
+            return bet * 20
+        elif spin_result[0] == symbols[2]: # $
+            return bet * 10
+        elif spin_result[0] == symbols[3]: # !
+            return bet * 5
+        elif spin_result[0] == symbols[4]: # ?
+            return bet * 3
+        elif spin_result[0] == symbols[5]: # *
+            return bet * 2
+    else: 
         return 0
+
+def display_msg(winnings):
+    if winnings > 0:
+        msg = random.choice(winning_msgs)
+        cred_msg = f"You won: {winnings} credits"
+
+
+    else:
+        msg = random.choice(losing_msgs)
+
+    draw_block(25, 28, [
+    "-" * 53,
+    "|                                                   |",
+    "|                                                   |",
+    f"|{msg.center(51)}|",
+    "|                                                   |",
+    "|                                                   |",
+    "-" * 53
+    ])
+
+    time.sleep(3)
+
+    draw_block(28, 28, [
+    "|                                                   |"
+    ])
+    
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
-slot_machine_msg = Fore.LIGHTYELLOW_EX + "Spin To Win!" + Style.RESET_ALL
 balance = 1000
 current_bet = 3
-width = os.get_terminal_size().columns
-title = "Go Big or Go Home!"
-title_len = len(title)
 os.system('cls')
+
+winning_msgs = [
+    "Awww yeah!",
+    "Woohoo!",
+    "Yippeee!",
+    "Now this is podracing!"
+]
+losing_msgs = [
+    "Awww darn!",
+    "Gahhh! So close!",
+    "Better luck next time!",
+    "The next one is mine!",
+    "My wallet is feeling that one...",
+    "......"
+]
+
+def rainbow_text(message):
+    colors = [
+        Fore.LIGHTRED_EX,
+        Fore.YELLOW,
+        Fore.LIGHTGREEN_EX,
+        Fore.LIGHTCYAN_EX,
+        Fore.LIGHTBLUE_EX,
+        Fore.LIGHTMAGENTA_EX
+    ]
+
+    rainbow = ""
+
+    for color_index, character in enumerate(message):
+        rainbow = rainbow + colors[color_index % len(colors)] + character
+
+    return rainbow + Style.RESET_ALL
+
+slot_machine_msg = rainbow_text("Spin To Win!")
+
+
 draw_block(9, 40, [
      "-" * 25,
     "|                       |",
@@ -123,17 +189,27 @@ draw_block(9, 40, [
     "|       |       |       |",
     "-" * 25
 ])
+
 draw_block(10, 65, [
-    Fore.LIGHTRED_EX + "     #####" + Style.RESET_ALL,
-    Fore.LIGHTRED_EX + "    #######" + Style.RESET_ALL,
-    Fore.LIGHTRED_EX + "    #######" + Style.RESET_ALL,
-    Fore.LIGHTRED_EX + "     #####" + Style.RESET_ALL,
-    "       |",
-    "       |",
-    "       |",
-    "       |",
-    "_______|"
+    "    #####",
+    "   #######",
+    "    #####",
+    "      |",
+    "      |",
+    "      |",
+    "      |",
+    "______|"
 ])
+
+draw_block(25, 28, [
+    "-" * 53,
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "-" * 53
+    ])
 
 bgm()
 
@@ -197,5 +273,6 @@ while 1:
     spin_result = spin()
     animate_spin(spin_result)
     winnings = payout(spin_result, current_bet)
+    display_msg(winnings)
     balance = animate_winnings(balance, winnings)
     move_cursor(25, 10)

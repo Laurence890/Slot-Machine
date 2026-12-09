@@ -8,14 +8,14 @@ import pygame
 
 def bgm():
     pygame.mixer.init()
-    pygame.mixer.music.load("music/paradise.mp3")
-    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.load("music/casinopolis.mp3")
+    pygame.mixer.music.set_volume(0.1)
     pygame.mixer.music.play(-1)
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
 
-def clear_row(row, column):
+def clear_row(row, column): # doesnt consider the column, only row
     move_cursor(row, column)
     print("\033[2K", end="") # clear row
 
@@ -25,8 +25,8 @@ def draw_block(row, column, lines):
         print(text)
 
 def spin():
-    # symbols = ['7', '@', '$', '!', '?', '*', '%', '&']
-    weighted_distribution = [2, 3, 5, 5, 5, 15, 25, 40]
+    # symbols = ['7', '@', '$', '!', '?', '*']
+    weighted_distribution = [4, 4, 4, 8, 20, 60]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -42,12 +42,20 @@ def animate_spin(spin_result):
         if l < 30 or symbols[l % len(symbols)] != spin_result[2]:
             l += 1
 
-        draw_block(12, 50, [
-            "-----------",
-            f"{symbols[j % len(symbols)]} | {symbols[(k + 1) % len(symbols)]} | {symbols[(l + 2) % len(symbols)]}",
-            f"{symbols[(j + 1) % len(symbols)]} | {symbols[(k + 2) % len(symbols)]} | {symbols[l % len(symbols)]}",
-            f"{symbols[(j + 2) % len(symbols)]} | {symbols[k % len(symbols)]} | {symbols[(l + 1) % len(symbols)]}",
-            "-----------",
+        draw_block(9, 40, [
+            "-" * 25,
+            "|                       |",
+            f"|      {slot_machine_msg}     |",
+            "|                       |",
+            "-" * 25,
+            "|       |       |       |",
+            f"|   {symbols[j % len(symbols)]}   |   {symbols[(k + 1) % len(symbols)]}   |   {symbols[(l + 2) % len(symbols)]}   |",
+            "|       |       |       |",
+            f"|   {symbols[(j + 1) % len(symbols)]}   |   {symbols[(k + 2) % len(symbols)]}   |   {symbols[l % len(symbols)]}   |",
+            "|       |       |       |",
+            f"|   {symbols[(j + 2) % len(symbols)]}   |   {symbols[k % len(symbols)]}   |   {symbols[(l + 1) % len(symbols)]}   |",
+            "|       |       |       |",
+            "-" * 25
         ])
 
         time.sleep(0.10)
@@ -69,7 +77,8 @@ def animate_winnings(balance, winnings):
         move_cursor(2,1) # cursor aligned with the current balance
         print(f"Current Balance: {balance}", end="")
         time.sleep(0.25)
-    
+            
+
     return balance
 
 def deduct_balance(balance, current_bet):
@@ -84,64 +93,193 @@ def deduct_balance(balance, current_bet):
 
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
-        move_cursor(11, 50)
-        print("You won!")
-        return bet * 10
-    else:
-        move_cursor(11, 50)
-        print("You lost!")
+        if spin_result[0] == symbols[0]: # 7
+            return bet * 50
+        elif spin_result[0] == symbols[1]: # @
+            return bet * 30
+        elif spin_result[0] == symbols[2]: # $
+            return bet * 25
+        elif spin_result[0] == symbols[3]: # !
+            return bet * 15
+        elif spin_result[0] == symbols[4]: # ?
+            return bet * 10
+        elif spin_result[0] == symbols[5]: # *
+            return bet * 5
+    else: 
         return 0
+
+def display_msg(winnings):
+    if winnings > 0:
+        for i in range(3):
+            move_cursor(7,43) # cursor aligned with the current balance
+            print("" + " " * 20, end="")
+            time.sleep(0.25)
+
+            move_cursor(7,43)
+            print(f"You won {winnings} credits!", end="")
+            time.sleep(0.25)
+
+        msg = random.choice(winning_msgs)
+        
+    else:
+        msg = random.choice(losing_msgs)
+
+    draw_block(25, 28, [
+    "-" * 53,
+    "|                                                   |",
+    "|                                                   |",
+    f"|{msg.center(51)}|",
+    "|                                                   |",
+    "|                                                   |",
+    "-" * 53
+    ])
+
+    time.sleep(2)
+    clear_row(7, 43)
+
+    draw_block(28, 28, [
+    "|                                                   |"
+    ])
+    
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.LIGHTYELLOW_EX + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL, 
-           Fore.LIGHTBLACK_EX + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
+           Fore.WHITE + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
 balance = 1000
 current_bet = 3
-width = os.get_terminal_size().columns
-title = "Go Big or Go Home!"
-title_len = len(title)
 os.system('cls')
-draw_block(12, 50, [
-    "-----------",
-    f"{symbols[0]} | {symbols[1]} | {symbols[2]}",
-    f"{symbols[3]} | {symbols[4]} | {symbols[5]}",
-    f"{symbols[6]} | {symbols[7]} | {symbols[1]}",
-    "-----------"
+
+winning_msgs = [
+    "I'm really feeling it!!",
+    "Awww yeah!!",
+    "Woohoo!",
+    "Yippee!",
+    "Now this is podracing!!"
+]
+
+losing_msgs = [
+    "Aww darn!",
+    "Gahhh! So close!!",
+    "Better luck next time!!",
+    "The next one is mine!",
+    "My wallet is feeling that one....",
+    "Awww man!",
+    "....."
+]
+
+def rainbow_text(message):
+    colors = [
+        Fore.LIGHTRED_EX,
+        Fore.YELLOW,
+        Fore.LIGHTGREEN_EX,
+        Fore.LIGHTCYAN_EX,
+        Fore.LIGHTBLUE_EX,
+        Fore.LIGHTMAGENTA_EX
+    ]
+
+    rainbow = ""
+
+    for color_index, character in enumerate(message):
+        rainbow = rainbow + colors[color_index % len(colors)] + character
+
+    return rainbow + Style.RESET_ALL
+
+slot_machine_msg = rainbow_text("Spin To Win!")
+
+
+draw_block(9, 40, [
+     "-" * 25,
+    "|                       |",
+    f"|      {slot_machine_msg}     |",
+    "|                       |",
+    "-" * 25,
+    "|       |       |       |",
+    f"|   {symbols[0]}   |   {symbols[1]}   |   {symbols[2]}   |",
+    "|       |       |       |",
+    f"|   {symbols[3]}   |   {symbols[4]}   |   {symbols[5]}   |",
+    "|       |       |       |",
+    f"|   {symbols[1]}   |   {symbols[2]}   |   {symbols[3]}   |",
+    "|       |       |       |",
+    "-" * 25
 ])
 
-# draw_block(1, (width - title_len) // 2 + 1, [
-#         "*******************"
-#     ])
+draw_block(10, 65, [
+    "    #####",
+    "   #######",
+    "    #####",
+    "      |",
+    "      |",
+    "      |",
+    "      |",
+    "______|"
+])
+
+draw_block(25, 28, [
+    "-" * 53,
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "|                                                   |",
+    "-" * 53
+    ])
+
+draw_block(5, 85, [
+    "-" * 30,
+    f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}",
+    f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin       | *  {Style.RESET_ALL}",
+    "|",
+    "|",
+    "|"
+])
 
 bgm()
 
 while 1:
-    draw_block(1, (width - title_len) // 2 + 1, [
-        f"* * * * {title} * * * *"
-    ])
-
+    clear_row(2,1) # clears the previous balance
     draw_block(1, 1, [
-        "----------------------------",
+        "-" * 25,
         f"Current Balance: {balance}",
+        "                       ",
         f"Current Bet: {current_bet}",
-        "----------------------------"
+        "-" * 25
     ])
     
-    move_cursor(18,40) # cursor aligned with slot machine
+    move_cursor(23,33) # cursor aligned with slot machine
     while msvcrt.kbhit():
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
-    choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
-    if choice == "":
-        clear_row(18,10)
-    elif choice.capitalize() == "B":
-        clear_row(18,40)
-        current_bet = int(input("Enter new bet: "))
-        clear_row(18,10)
-        clear_row(3,1) # update current_bet print statement
-        print(f"Current Bet: {current_bet}")
-    elif choice.capitalize() == "Q":
-        break
+    try:
+        choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
+
+        if choice not in ["", "B", "b", "Q", "q"]:
+            print("\033[?25l", end="", flush=True)
+            raise ValueError("Please choose 1 option from the menu!")
+
+        if choice == "":
+            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+        elif choice.capitalize() == "B":
+            clear_row(23,33) # column is 33 to return cursor to menu
+
+            try:
+                current_bet = int(input("Enter new bet: "))
+            except ValueError:
+                print("\033[?25l", end="", flush=True)
+                raise ValueError("Please enter an integer for the bet amount!")
+            
+            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+            clear_row(4,1) # update current_bet print statement
+            print(f"Current Bet: {current_bet}")
+        elif choice.capitalize() == "Q":
+            break
+
+    except ValueError as e:
+            clear_row(23,1) # clears the menu prompt first before printing the error message
+            move_cursor(23, 33)
+            print(e)
+            time.sleep(3)
+            clear_row(23,1)
+            continue
 
     if current_bet > balance:
         print("Insufficient funds!")
@@ -151,11 +289,12 @@ while 1:
         print("Must be greater than 0!")
         continue
 
-    clear_row(17,1)
+    clear_row(23,33)
     # balance -= current_bet
     balance = deduct_balance(balance, current_bet)
     spin_result = spin()
     animate_spin(spin_result)
     winnings = payout(spin_result, current_bet)
+    display_msg(winnings)
     balance = animate_winnings(balance, winnings)
-    move_cursor(19, 10)
+    move_cursor(25, 10)

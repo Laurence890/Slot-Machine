@@ -77,7 +77,8 @@ def animate_winnings(balance, winnings):
         move_cursor(2,1) # cursor aligned with the current balance
         print(f"Current Balance: {balance}", end="")
         time.sleep(0.25)
-    
+            
+
     return balance
 
 def deduct_balance(balance, current_bet):
@@ -109,10 +110,17 @@ def payout(spin_result, bet):
 
 def display_msg(winnings):
     if winnings > 0:
+        for i in range(3):
+            move_cursor(7,43) # cursor aligned with the current balance
+            print("" + " " * 20, end="")
+            time.sleep(0.25)
+
+            move_cursor(7,43)
+            print(f"You won: {winnings} credits", end="")
+            time.sleep(0.25)
+
         msg = random.choice(winning_msgs)
-        cred_msg = f"You won: {winnings} credits"
-
-
+        
     else:
         msg = random.choice(losing_msgs)
 
@@ -126,7 +134,8 @@ def display_msg(winnings):
     "-" * 53
     ])
 
-    time.sleep(3)
+    time.sleep(2)
+    clear_row(7, 43)
 
     draw_block(28, 28, [
     "|                                                   |"
@@ -140,17 +149,20 @@ current_bet = 3
 os.system('cls')
 
 winning_msgs = [
+    "I'm really feeling it!",
     "Awww yeah!",
     "Woohoo!",
     "Yippeee!",
     "Now this is podracing!"
 ]
+
 losing_msgs = [
     "Awww darn!",
     "Gahhh! So close!",
     "Better luck next time!",
     "The next one is mine!",
     "My wallet is feeling that one...",
+    "Awww man!",
     "......"
 ]
 

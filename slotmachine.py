@@ -26,7 +26,7 @@ def draw_block(row, column, lines):
 
 def spin():
     # symbols = ['7', '@', '$', '!', '?', '*']
-    weighted_distribution = [1, 1, 1, 2, 1, 94]
+    weighted_distribution = [4, 4, 4, 8, 20, 60]
     spin_result = random.choices(symbols, weighted_distribution, k = 3)
     return spin_result
 
@@ -96,15 +96,15 @@ def payout(spin_result, bet):
         if spin_result[0] == symbols[0]: # 7
             return bet * 50
         elif spin_result[0] == symbols[1]: # @
-            return bet * 20
+            return bet * 30
         elif spin_result[0] == symbols[2]: # $
-            return bet * 10
+            return bet * 25
         elif spin_result[0] == symbols[3]: # !
-            return bet * 5
+            return bet * 15
         elif spin_result[0] == symbols[4]: # ?
-            return bet * 3
+            return bet * 10
         elif spin_result[0] == symbols[5]: # *
-            return bet * 2
+            return bet * 5
     else: 
         return 0
 
@@ -116,7 +116,7 @@ def display_msg(winnings):
             time.sleep(0.25)
 
             move_cursor(7,43)
-            print(f"You won: {winnings} credits", end="")
+            print(f"You won {winnings} credits!", end="")
             time.sleep(0.25)
 
         msg = random.choice(winning_msgs)
@@ -149,21 +149,21 @@ current_bet = 3
 os.system('cls')
 
 winning_msgs = [
-    "I'm really feeling it!",
-    "Awww yeah!",
+    "I'm really feeling it!!",
+    "Awww yeah!!",
     "Woohoo!",
-    "Yippeee!",
-    "Now this is podracing!"
+    "Yippee!",
+    "Now this is podracing!!"
 ]
 
 losing_msgs = [
-    "Awww darn!",
-    "Gahhh! So close!",
-    "Better luck next time!",
+    "Aww darn!",
+    "Gahhh! So close!!",
+    "Better luck next time!!",
     "The next one is mine!",
-    "My wallet is feeling that one...",
+    "My wallet is feeling that one....",
     "Awww man!",
-    "......"
+    "....."
 ]
 
 def rainbow_text(message):
@@ -223,10 +223,19 @@ draw_block(25, 28, [
     "-" * 53
     ])
 
+draw_block(5, 85, [
+    "-" * 30,
+    f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}",
+    f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin       | *  {Style.RESET_ALL}",
+    "|",
+    "|",
+    "|"
+])
+
 bgm()
 
 while 1:
-    clear_row(2,1)
+    clear_row(2,1) # clears the previous balance
     draw_block(1, 1, [
         "-" * 25,
         f"Current Balance: {balance}",
@@ -244,7 +253,7 @@ while 1:
 
         if choice not in ["", "B", "b", "Q", "q"]:
             print("\033[?25l", end="", flush=True)
-            raise ValueError("Invalid input! Please choose 1 option from the menu!")
+            raise ValueError("Please choose 1 option from the menu!")
 
         if choice == "":
             clear_row(23,33) # clears the menu prompt and prevents the cursor blinking

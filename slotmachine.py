@@ -84,15 +84,17 @@ def deduct_balance(balance, current_bet):
 
 def payout(spin_result, bet):
     if spin_result[0] == spin_result[1] == spin_result[2]:
+        move_cursor(11, 50)
         print("You won!")
         return bet * 10
     else:
+        move_cursor(11, 50)
         print("You lost!")
         return 0
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.LIGHTYELLOW_EX + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL, 
-           Fore.WHITE + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
+           Fore.LIGHTBLACK_EX + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
 balance = 1000
 current_bet = 3
 width = os.get_terminal_size().columns

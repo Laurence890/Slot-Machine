@@ -143,8 +143,7 @@ def display_msg(winnings):
     
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
-           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.LIGHTYELLOW_EX + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL, 
-           Fore.WHITE + '%' + Style.RESET_ALL, Fore.YELLOW + '&' + Style.RESET_ALL]
+           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
 balance = 1000
 current_bet = 3
 os.system('cls')
@@ -224,13 +223,15 @@ draw_block(25, 28, [
     "-" * 53
     ])
 
-draw_block(5, 85, [
-    "-" * 30,
-    f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}",
-    f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin       | *  {Style.RESET_ALL}",
-    "|",
-    "|",
-    "|"
+draw_block(8, 3, [
+    "-" * 28,
+    f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}|",
+    f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin        | * 30 {Style.RESET_ALL}|",
+    f"| {symbols[2] * 3} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
+    f"| {symbols[3] * 3} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
+    f"| {symbols[4] * 3} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
+    f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Wild        | * 5 {Style.RESET_ALL} |",
+    "-" * 28
 ])
 
 bgm()

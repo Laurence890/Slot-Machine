@@ -5,10 +5,11 @@ import random
 import time
 import msvcrt
 import pygame
+from shop import shop
 
-def bgm():
-    pygame.mixer.init()
-    pygame.mixer.music.load("music/casinopolis.mp3")
+def bgm(song):
+    pygame.mixer.music.stop()
+    pygame.mixer.music.load(song)
     pygame.mixer.music.set_volume(0.03)
     pygame.mixer.music.play(-1)
 
@@ -187,54 +188,57 @@ def rainbow_text(message):
 
 slot_machine_msg = rainbow_text("Spin To Win!")
 
+def draw_casino_game():
 
-draw_block(9, 40, [
-     "-" * 25,
-    "|                       |",
-    f"|      {slot_machine_msg}     |",
-    "|                       |",
-    "-" * 25,
-    "|       |       |       |",
-    f"|   {symbols[0]}   |   {symbols[1]}   |   {symbols[2]}   |",
-    "|       |       |       |",
-    f"|   {symbols[3]}   |   {symbols[4]}   |   {symbols[5]}   |",
-    "|       |       |       |",
-    f"|   {symbols[1]}   |   {symbols[2]}   |   {symbols[3]}   |",
-    "|       |       |       |",
-    "-" * 25
-])
-
-draw_block(10, 65, [
-    "    #####",
-    "   #######",
-    "    #####",
-    "      |",
-    "      |",
-    "      |",
-    "      |",
-    "______|"
-])
-
-draw_block(25, 28, [
-    "-" * 53,
-    "|                                                   |",
-    "|                                                   |",
-    "|                                                   |",
-    "|                                                   |",
-    "|                                                   |",
-    "-" * 53
+    draw_block(9, 40, [
+        "-" * 25,
+        "|                       |",
+        f"|      {slot_machine_msg}     |",
+        "|                       |",
+        "-" * 25,
+        "|       |       |       |",
+        f"|   {symbols[0]}   |   {symbols[1]}   |   {symbols[2]}   |",
+        "|       |       |       |",
+        f"|   {symbols[3]}   |   {symbols[4]}   |   {symbols[5]}   |",
+        "|       |       |       |",
+        f"|   {symbols[1]}   |   {symbols[2]}   |   {symbols[3]}   |",
+        "|       |       |       |",
+        "-" * 25
     ])
 
-draw_block(8, 3, [
-    "-" * 28,
-    f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}|",
-    f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin        | * 30 {Style.RESET_ALL}|",
-    f"| {symbols[2] * 3} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
-    f"| {symbols[3] * 3} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
-    f"| {symbols[4] * 3} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
-    f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Star        | * 5 {Style.RESET_ALL} |",
-    "-" * 28
-])
+    draw_block(10, 65, [
+        "    #####",
+        "   #######",
+        "    #####",
+        "      |",
+        "      |",
+        "      |",
+        "      |",
+        "______|"
+    ])
+
+    draw_block(25, 28, [
+        "-" * 53,
+        "|                                                   |",
+        "|                                                   |",
+        "|                                                   |",
+        "|                                                   |",
+        "|                                                   |",
+        "-" * 53
+        ])
+
+    draw_block(8, 3, [
+        "-" * 28,
+        f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}|",
+        f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin        | * 30 {Style.RESET_ALL}|",
+        f"| {symbols[2] * 3} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
+        f"| {symbols[3] * 3} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
+        f"| {symbols[4] * 3} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
+        f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Star        | * 5 {Style.RESET_ALL} |",
+        "-" * 28
+    ])
+
+    free_spin_meter(loss_counter)
 
 def free_spin_meter(loss_counter):
         meter = "#" * loss_counter
@@ -253,9 +257,12 @@ def free_spin_meter(loss_counter):
             f"{status.center(27)}"
         ])
 
-free_spin_meter(loss_counter)
+# free_spin_meter(loss_counter)
 
-bgm()
+draw_casino_game()
+
+pygame.mixer.init()
+bgm("music/casinopolis.mp3")
 
 while 1:
     clear_row(2,1) # clears the previous balance
@@ -272,9 +279,9 @@ while 1:
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
     try:
-        choice = str(input("[ENTER] Spin   [B] Change Bet   [Q] Quit: "))
+        choice = str(input("[ENTER] Spin   [B] Change Bet   or  [Q] Quit: "))
 
-        if choice not in ["", "B", "b", "Q", "q"]:
+        if choice not in ["", "B", "b", "Q", "q", "s", "S"]:
             print("\033[?25l", end="", flush=True)
             raise ValueError("Please choose 1 option from the menu!")
 
@@ -292,6 +299,18 @@ while 1:
             clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
             clear_row(4,1) # update current_bet print statement
             print(f"Current Bet: {current_bet}")
+
+        elif choice == "s":
+
+            bgm("music/paradise.mp3")
+
+            shop()
+
+            bgm("music/casinopolis.mp3")
+            os.system('cls')
+            draw_casino_game()
+            continue
+
         elif choice.capitalize() == "Q":
             break
 

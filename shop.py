@@ -1,6 +1,9 @@
 import os
 import colorama
 from colorama import Fore, Back, Style
+import msvcrt
+import time
+import random
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
@@ -14,26 +17,129 @@ def draw_block(row, column, lines):
         move_cursor(row + index, column)
         print(text)
 
+def thanks_msg():
+    print("\033[?25l", end="", flush=True)
+
+    draw_block(28, 28, [
+        f"|{'Much Obliged!'.center(51)}|"
+    ])
+
+    time.sleep(3)
+
+def deduct_balance(balance, shop_item):
+    print("\033[?25l", end="", flush=True) # hide cursor during deduction
+    for credits in range(balance, balance - shop_item - 1, -1):
+        clear_row(2,1) # cursor aligned with the current balance
+        print(f"Current Balance: {credits}", end="")
+        time.sleep(0.05)
 
 def shop(balance, unlocked_deco):
     os.system('cls')
     print("\033[?25l", end="", flush=True)
 
-    shop_msg = Fore.YELLOW + "SHOP" + Style.RESET_ALL
-
+    shop_msg = Fore.YELLOW + "Welcome to the Shop!".center(23) + Style.RESET_ALL
+    heart = 20
+    cake = 50
+    diamond = 300
+    
     while 1:
-        draw_block(9, 40, [
+        draw_block(1, 1, [
                 "-" * 25,
-                "|                       |",
-                f"|      {shop_msg.center(23)}     |",
-                "|                       |",
-                "-" * 25,
-                "|       |       |       |",
-                f"|   ❤️  |   🍰  |   💎  |",
-                "|       |       |       |",
+                f"Current Balance: {balance}",
                 "-" * 25
             ])
 
-        choice = input("q")
-        if choice == "q":
-            return balance, unlocked_deco
+        draw_block(9, 40, [
+                "-" * 25,
+                "|                       |",
+                f"|{shop_msg}|",
+                "|                       |",
+                "-" * 25,
+                "|       |       |       |",
+                f"|  ❤️   |  🍰   |  💎   |",
+                "|       |       |       |",
+                "-" * 25,
+                "|       |       |       |",
+                f"|  {Fore.LIGHTGREEN_EX}$20{Style.RESET_ALL}  |  {Fore.LIGHTGREEN_EX}$50{Style.RESET_ALL}  | {Fore.LIGHTGREEN_EX}$300{Style.RESET_ALL}  |",
+                "|       |       |       |",
+                "-" * 25     
+            ])
+
+        intro_msg = [
+                    "Something Catch Your Eye?",
+                    "Go on, Have a Peek!",
+                    "Just Browsing, Huh?"
+                    
+                ]
+            
+        draw_block(25, 28, [
+            "-" * 53,
+            "|                                                   |",
+            "|                                                   |",
+            f"|{random.choice(intro_msg).center(51)}|",
+            "|                                                   |",
+            "|                                                   |",
+            "-" * 53
+            ])
+
+        move_cursor(23,30) # cursor aligned with slot machine
+        while msvcrt.kbhit():
+            msvcrt.getch()
+
+        print("\033[?25h", end="", flush=True) # show cursor during menu
+
+        try:
+            choice = str(input("[H] Heart   [C] Cake   [D] Diamond   [R] Return: "))
+            if choice not in ["h", "H", "c", "C", "d", "D", "r", "R"]:
+                print("\033[?25l", end="", flush=True) # hide cursor from menu
+                raise ValueError("Don't try anything funny!")
+
+            if choice.upper() == "H":
+                clear_row(23,1)
+                if "❤️" in unlocked_deco:
+                    raise ValueError("Don't you have this already?")
+
+                elif balance >= heart:
+                    balance -= heart
+                    deduct_balance(balance, heart)
+                    thanks_msg()
+                    unlocked_deco.append("❤️")
+                    continue
+
+            elif choice.upper() == "C":
+                 clear_row(23,1)
+                 if "🍰" in unlocked_deco:
+                     raise ValueError("The cake is a lie...")
+
+                 elif balance >= cake:
+                     balance -= cake
+                     deduct_balance(balance, cake)
+                     thanks_msg()
+                     unlocked_deco.append("🍰")
+                     continue
+
+            elif choice.upper() == "D":
+                 clear_row(23,1)
+                 if "💎" in unlocked_deco:
+                     raise ValueError("Yeah, nice try.")
+                 elif balance >= diamond:
+                    balance -= diamond
+                    deduct_balance(balance, cake)
+                    thanks_msg()
+                    unlocked_deco.append("💎")
+                    continue
+                
+            elif choice == "r":
+                #thanks_msg()
+                return balance, unlocked_deco
+            
+        except ValueError as e:
+            print("\033[?25l", end="", flush=True)
+            clear_row(23, 1)
+
+            draw_block(28, 28, [
+                f"|{str(e).center(51)}|"
+            ])
+
+            time.sleep(3)
+            continue

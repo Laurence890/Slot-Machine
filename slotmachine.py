@@ -182,7 +182,7 @@ losing_msgs = [
     "....."
 ]
 
-unlocked_deco = ["❤️", "🍰", "💎"]
+unlocked_deco = []
 
 def rainbow_text(message):
     colors = [
@@ -232,12 +232,6 @@ def draw_casino_game():
         "______|"
     ])
 
-    # intro_msg = [
-    #     "Take a Chance and Spin!",
-    #     "Let the Reels Decide!",
-    #     "Feeling Lucky Today?"
-    # ]
-
     draw_block(25, 28, [
         "-" * 53,
         "|                                                   |",
@@ -260,25 +254,46 @@ def draw_casino_game():
     ])
 
     free_spin_meter(loss_counter)
+    badge_collection(unlocked_deco)
 
 def free_spin_meter(loss_counter):
         meter = "#" * loss_counter
-        empty = "-" * (4 - loss_counter)
+        empty = "-" * (3 - loss_counter)
 
-        if loss_counter == 4:
+        if loss_counter == 3:
             status = "FREE SPIN READY!"
         else:
-            status = f"{loss_counter}/4 Losses"
+            status = f"{loss_counter}/3 Losses"
 
         draw_block(17, 3, [
             f"{'Free Spin'.center(27)}",
             f"{' ' * 27}",
-            f"          [{Fore.LIGHTGREEN_EX}{meter}{Style.RESET_ALL}{empty}]         ",
+            f"           [{Fore.LIGHTGREEN_EX}{meter}{Style.RESET_ALL}{empty}]         ",
             f"{' ' * 27}",
             f"{status.center(27)}"
         ])
 
-# free_spin_meter(loss_counter)
+def badge_collection(unlocked_deco):
+    if "❤️" in unlocked_deco:
+        heart = "❤️"
+    else:
+        heart = "?"
+    if "🍰" in unlocked_deco:
+        cake = "🍰"
+    else:
+        cake = "?"
+    if "💎" in unlocked_deco:
+        diamond = "💎"
+    else:
+        diamond = "?"
+    
+    status = f"{len(unlocked_deco)}/3 Badges Collected"
+
+    draw_block(26, 1, [
+        f"{'Badge Collection'.center(23)}",
+        "                       ",
+        f"      [{heart}  {cake}  {diamond}]"
+    ])
 
 draw_casino_game()
 
@@ -289,11 +304,11 @@ while 1:
     clear_row(2,1) # clears the previous balance
 
     intro_msg = [
-            "Take a Chance and Spin!",
-            "Let the Reels Decide!",
-            "Feeling Lucky Today?",
-            "Fortune Awaits!",
-            "Let Luck Do the Talking!"
+            "Take a chance and spin!",
+            "Let fate decide!",
+            "Feeling lucky today?",
+            "Fortune awaits!",
+            "Let luck do the talking!"
         ]
     
     draw_block(25, 28, [
@@ -314,7 +329,7 @@ while 1:
         "-" * 25
     ])
     
-    move_cursor(23,30) # cursor aligned with slot machine
+    move_cursor(23,28) # cursor aligned with slot machine
     while msvcrt.kbhit():
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
@@ -366,7 +381,10 @@ while 1:
         print("Must be greater than 0!")
         continue
 
-    free_spin = loss_counter == 4
+    if loss_counter == 3:
+        free_spin = True
+    else:
+        free_spin = False
 
     if current_bet > balance and not free_spin:
         print("Insufficient funds!")

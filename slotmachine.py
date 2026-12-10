@@ -159,7 +159,7 @@ def display_msg(winnings):
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
-balance = 1000
+balance = 100
 current_bet = 3
 loss_counter = 0
 os.system('cls')
@@ -286,8 +286,6 @@ def badge_collection(unlocked_deco):
         diamond = "💎"
     else:
         diamond = "?"
-    
-    status = f"{len(unlocked_deco)}/3 Badges Collected"
 
     draw_block(26, 1, [
         f"{'Badge Collection'.center(23)}",
@@ -341,21 +339,37 @@ while 1:
             raise ValueError("Please choose 1 option from the menu!")
 
         if choice == "":
-            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+            if balance <= 0 and loss_counter < 3:
+                raise ValueError("You're out of credits!")
+
+            elif current_bet > balance and loss_counter < 3:
+                raise ValueError("You don't have enough credits for this bet!")
+            
+            clear_row(23,33) # clears thw menu prompt and prevents the cursor blinking
         elif choice.capitalize() == "B":
             clear_row(23,33) # column is 33 to return cursor to menu
 
             try:
-                current_bet = int(input("Enter new bet: "))
+                new_bet = int(input("Enter new bet: "))
             except ValueError:
                 print("\033[?25l", end="", flush=True)
                 raise ValueError("Please enter an integer for the bet amount!")
+
+            if new_bet > balance:
+                raise ValueError("You don't have enough credits!")
+
+            elif new_bet <= 0:
+                raise ValueError("Your bet must be greater than zero!")
+
+            current_bet = new_bet
             
             clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
             clear_row(4,1) # update current_bet print statement
             print(f"Current Bet: {current_bet}")
 
-        elif choice == "s":
+            continue
+
+        elif choice.upper() == "S":
 
             bgm("music/house.mp3")
 
@@ -366,7 +380,7 @@ while 1:
             draw_casino_game()
             continue
 
-        elif choice.capitalize() == "Q":
+        elif choice.upper() == "Q":
             break
 
     except ValueError as e:
@@ -385,10 +399,6 @@ while 1:
         free_spin = True
     else:
         free_spin = False
-
-    if current_bet > balance and not free_spin:
-        print("Insufficient funds!")
-        continue
 
     clear_row(23,33)
     

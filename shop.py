@@ -33,6 +33,9 @@ def deduct_balance(balance, shop_item):
         print(f"Current Balance: {credits}", end="")
         time.sleep(0.05)
 
+    balance -= shop_item
+    return balance
+
 def shop(balance, unlocked_deco):
     os.system('cls')
     print("\033[?25l", end="", flush=True)
@@ -100,11 +103,12 @@ def shop(balance, unlocked_deco):
                     raise ValueError("Don't you have this already?")
 
                 elif balance >= heart:
-                    balance -= heart
-                    deduct_balance(balance, heart)
+                    balance = deduct_balance(balance, heart)
                     thanks_msg()
                     unlocked_deco.append("❤️")
                     continue
+                else:
+                    raise ValueError("I wish I could but I can't, pal...")
 
             elif choice.upper() == "C":
                  clear_row(23,1)
@@ -112,24 +116,28 @@ def shop(balance, unlocked_deco):
                      raise ValueError("The cake is a lie...")
 
                  elif balance >= cake:
-                     balance -= cake
-                     deduct_balance(balance, cake)
+                     balance = deduct_balance(balance, cake)
                      thanks_msg()
                      unlocked_deco.append("🍰")
                      continue
+
+                 else:
+                     raise ValueError("That won't cut it I'm afraid...")
 
             elif choice.upper() == "D":
                  clear_row(23,1)
                  if "💎" in unlocked_deco:
                      raise ValueError("Yeah, nice try.")
+                 
                  elif balance >= diamond:
-                    balance -= diamond
-                    deduct_balance(balance, cake)
+                    balance = deduct_balance(balance, diamond)
                     thanks_msg()
                     unlocked_deco.append("💎")
                     continue
-                
-            elif choice == "r":
+                 else:
+                     raise ValueError("Come back when you've got enough!")
+                 
+            elif choice.upper() == "R":
                 #thanks_msg()
                 return balance, unlocked_deco
             

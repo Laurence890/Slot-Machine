@@ -230,7 +230,7 @@ draw_block(8, 3, [
     f"| {symbols[2] * 3} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
     f"| {symbols[3] * 3} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
     f"| {symbols[4] * 3} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
-    f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Asterisk    | * 5 {Style.RESET_ALL} |",
+    f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Star        | * 5 {Style.RESET_ALL} |",
     "-" * 28
 ])
 

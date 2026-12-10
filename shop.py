@@ -66,9 +66,9 @@ def shop(balance, unlocked_deco):
             ])
 
         intro_msg = [
-                    "Something Catch Your Eye?",
-                    "Go on, Have a Peek!",
-                    "Just Browsing, Huh?"
+                    "Something catch your eye?",
+                    "Go on, have a peek!",
+                    "Just browsing, huh?"
                     
                 ]
             

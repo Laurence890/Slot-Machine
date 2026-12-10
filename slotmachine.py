@@ -357,7 +357,7 @@ while 1:
 
         elif choice == "s":
 
-            bgm("music/paradise.mp3")
+            bgm("music/house.mp3")
 
             balance, unlocked_deco = shop(balance, unlocked_deco )
 

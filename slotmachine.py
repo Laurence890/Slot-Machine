@@ -10,7 +10,7 @@ from shop import shop
 def bgm(song):
     pygame.mixer.music.stop()
     pygame.mixer.music.load(song)
-    pygame.mixer.music.set_volume(0.03)
+    pygame.mixer.music.set_volume(0.05)
     pygame.mixer.music.play(-1)
 
 def move_cursor(row, column):
@@ -32,6 +32,19 @@ def spin():
     return spin_result
 
 def animate_spin(spin_result):
+
+    spin_msg = "Spinning..."
+
+    draw_block(25, 28, [
+            "-" * 53,
+            "|                                                   |",
+            "|                                                   |",
+            f"|{spin_msg.center(51)}|",
+            "|                                                   |",
+            "|                                                   |",
+            "-" * 53
+            ])
+
     j = 0
     k = 0
     l = 0
@@ -169,6 +182,8 @@ losing_msgs = [
     "....."
 ]
 
+unlocked_deco = ["❤️", "🍰", "💎"]
+
 def rainbow_text(message):
     colors = [
         Fore.LIGHTRED_EX,
@@ -216,6 +231,12 @@ def draw_casino_game():
         "      |",
         "______|"
     ])
+
+    # intro_msg = [
+    #     "Take a Chance and Spin!",
+    #     "Let the Reels Decide!",
+    #     "Feeling Lucky Today?"
+    # ]
 
     draw_block(25, 28, [
         "-" * 53,
@@ -266,6 +287,25 @@ bgm("music/casinopolis.mp3")
 
 while 1:
     clear_row(2,1) # clears the previous balance
+
+    intro_msg = [
+            "Take a Chance and Spin!",
+            "Let the Reels Decide!",
+            "Feeling Lucky Today?",
+            "Fortune Awaits!",
+            "Let Luck Do the Talking!"
+        ]
+    
+    draw_block(25, 28, [
+        "-" * 53,
+        "|                                                   |",
+        "|                                                   |",
+        f"|{random.choice(intro_msg).center(51)}|",
+        "|                                                   |",
+        "|                                                   |",
+        "-" * 53
+        ])
+    
     draw_block(1, 1, [
         "-" * 25,
         f"Current Balance: {balance}",
@@ -274,15 +314,15 @@ while 1:
         "-" * 25
     ])
     
-    move_cursor(23,33) # cursor aligned with slot machine
+    move_cursor(23,30) # cursor aligned with slot machine
     while msvcrt.kbhit():
         msvcrt.getch()
     print("\033[?25h", end="", flush=True) # show cursor during menu
     try:
-        choice = str(input("[ENTER] Spin   [B] Change Bet   or  [Q] Quit: "))
+        choice = str(input("[ENTER] Spin   [B] Change Bet   [S] Shop   [Q] Quit: "))
 
         if choice not in ["", "B", "b", "Q", "q", "s", "S"]:
-            print("\033[?25l", end="", flush=True)
+            print("\033[?25l", end="", flush=True) # hide cursor from menu
             raise ValueError("Please choose 1 option from the menu!")
 
         if choice == "":
@@ -304,7 +344,7 @@ while 1:
 
             bgm("music/paradise.mp3")
 
-            shop()
+            balance, unlocked_deco = shop(balance, unlocked_deco )
 
             bgm("music/casinopolis.mp3")
             os.system('cls')

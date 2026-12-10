@@ -9,7 +9,7 @@ import pygame
 def bgm():
     pygame.mixer.init()
     pygame.mixer.music.load("music/casinopolis.mp3")
-    pygame.mixer.music.set_volume(0.1)
+    pygame.mixer.music.set_volume(0.03)
     pygame.mixer.music.play(-1)
 
 def move_cursor(row, column):
@@ -140,12 +140,14 @@ def display_msg(winnings):
     draw_block(28, 28, [
     "|                                                   |"
     ])
+
     
     
 symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
            Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
 balance = 1000
 current_bet = 3
+loss_counter = 0
 os.system('cls')
 
 winning_msgs = [
@@ -234,6 +236,25 @@ draw_block(8, 3, [
     "-" * 28
 ])
 
+def free_spin_meter(loss_counter):
+        meter = "#" * loss_counter
+        empty = "-" * (4 - loss_counter)
+
+        if loss_counter == 4:
+            status = "FREE SPIN READY!"
+        else:
+            status = f"{loss_counter}/4 Losses"
+
+        draw_block(17, 3, [
+            f"{'Free Spin'.center(27)}",
+            f"{' ' * 27}",
+            f"          [{Fore.LIGHTGREEN_EX}{meter}{Style.RESET_ALL}{empty}]         ",
+            f"{' ' * 27}",
+            f"{status.center(27)}"
+        ])
+
+free_spin_meter(loss_counter)
+
 bgm()
 
 while 1:
@@ -281,21 +302,44 @@ while 1:
             time.sleep(3)
             clear_row(23,1)
             continue
-
-    if current_bet > balance:
-        print("Insufficient funds!")
-        continue
         
-    elif current_bet <= 0:
+    if current_bet <= 0:
         print("Must be greater than 0!")
         continue
 
+    free_spin = loss_counter == 4
+
+    if current_bet > balance and not free_spin:
+        print("Insufficient funds!")
+        continue
+
     clear_row(23,33)
-    # balance -= current_bet
-    balance = deduct_balance(balance, current_bet)
+    
+    if free_spin:
+        print("\033[?25l", end="", flush=True) # hide cursor
+        loss_counter = 0
+        free_spin_meter(loss_counter)
+
+        move_cursor(7, 43)
+        print(Fore.LIGHTGREEN_EX + "FREE SPIN!" + Style.RESET_ALL, end="",flush=True)
+
+        time.sleep(2)
+
+        move_cursor(7, 43)
+        print(" " * 30, end="", flush=True)
+
+    else:
+        balance = deduct_balance(balance, current_bet)
+
     spin_result = spin()
     animate_spin(spin_result)
     winnings = payout(spin_result, current_bet)
+
+    if winnings == 0 and not free_spin:
+        loss_counter += 1
+    free_spin_meter(loss_counter)
+
     display_msg(winnings)
     balance = animate_winnings(balance, winnings)
+
     move_cursor(25, 10)

@@ -315,7 +315,7 @@ while 1:
 
     clear_row(23,33)
     
-    if free_spin:
+    if free_spin == True:
         print("\033[?25l", end="", flush=True) # hide cursor
         loss_counter = 0
         free_spin_meter(loss_counter)

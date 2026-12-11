@@ -359,11 +359,8 @@ while 1:
             continue
 
         elif choice.upper() == "S":
-
             bgm("music/house.mp3")
-
             balance, unlocked_deco = shop(balance, unlocked_deco )
-
             bgm("music/casinopolis.mp3")
             os.system('cls')
             draw_casino_game()

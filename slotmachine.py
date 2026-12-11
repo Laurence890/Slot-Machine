@@ -411,8 +411,6 @@ while 1:
     if winnings == 0 and not free_spin:
         loss_counter += 1
     free_spin_meter(loss_counter)
-
     display_msg(winnings)
     balance = animate_winnings(balance, winnings)
-
     move_cursor(25, 10)

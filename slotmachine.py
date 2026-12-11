@@ -106,19 +106,14 @@ def deduct_balance(balance, current_bet):
     return balance
 
 def payout(spin_result, bet):
+    rarity_multiplier = [50, 30, 25, 15, 10, 5] # refer to the symbol list. each one will match with the corresponding order
+    payout_menu = {}
+
+    for i in range(len(symbols)): # iterates over the symbols list and assigns each symbol to a rarity_mult
+        payout_menu = [symbols[i]] = rarity_multiplier[i] # dictionary
+
     if spin_result[0] == spin_result[1] == spin_result[2]:
-        if spin_result[0] == symbols[0]: # 7
-            return bet * 50
-        elif spin_result[0] == symbols[1]: # @
-            return bet * 30
-        elif spin_result[0] == symbols[2]: # $
-            return bet * 25
-        elif spin_result[0] == symbols[3]: # !
-            return bet * 15
-        elif spin_result[0] == symbols[4]: # ?
-            return bet * 10
-        elif spin_result[0] == symbols[5]: # *
-            return bet * 5
+            return bet * payout_menu[spin_result[0]]
     else: 
         return 0
 
@@ -155,35 +150,6 @@ def display_msg(winnings):
     "|                                                   |"
     ])
 
-    
-    
-symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
-           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
-balance = 100
-current_bet = 3
-loss_counter = 0
-os.system('cls')
-
-winning_msgs = [
-    "I'm really feeling it!!",
-    "Awww yeah!!",
-    "Woohoo!",
-    "Yippee!",
-    "Now this is podracing!!"
-]
-
-losing_msgs = [
-    "Aww darn!",
-    "Gahhh! So close!!",
-    "Better luck next time!!",
-    "The next one is mine!",
-    "My wallet is feeling that one....",
-    "Awww man!",
-    "....."
-]
-
-unlocked_deco = []
-
 def rainbow_text(message):
     colors = [
         Fore.LIGHTRED_EX,
@@ -200,8 +166,6 @@ def rainbow_text(message):
         rainbow = rainbow + colors[color_index % len(colors)] + character
 
     return rainbow + Style.RESET_ALL
-
-slot_machine_msg = rainbow_text("Spin To Win!")
 
 def draw_casino_game():
 
@@ -232,7 +196,7 @@ def draw_casino_game():
         "______|"
     ])
 
-    draw_block(25, 28, [
+    draw_block(25, 28, [ # draw text box initialization
         "-" * 53,
         "|                                                   |",
         "|                                                   |",
@@ -242,19 +206,21 @@ def draw_casino_game():
         "-" * 53
         ])
 
+    match_symbols = [s * 3 for s in symbols] # list comprehension
+
     draw_block(8, 3, [
         "-" * 28,
-        f"| {symbols[0] * 3} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}|",
-        f"| {symbols[1] * 3} {Fore.LIGHTBLUE_EX}| Coin        | * 30 {Style.RESET_ALL}|",
-        f"| {symbols[2] * 3} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
-        f"| {symbols[3] * 3} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
-        f"| {symbols[4] * 3} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
-        f"| {symbols[5] * 3} {Fore.LIGHTCYAN_EX}| Star        | * 5 {Style.RESET_ALL} |",
+        f"| {match_symbols[0]} {Fore.LIGHTRED_EX}| Lucky Seven | * 50 {Style.RESET_ALL}|",
+        f"| {match_symbols[1]} {Fore.LIGHTBLUE_EX}| Coin        | * 30 {Style.RESET_ALL}|",
+        f"| {match_symbols[2]} {Fore.LIGHTGREEN_EX}| Money       | * 25 {Style.RESET_ALL}|",
+        f"| {match_symbols[3]} {Fore.LIGHTMAGENTA_EX}| Ex. Mark    | * 15 {Style.RESET_ALL}|",
+        f"| {match_symbols[4]} {Fore.YELLOW}| Question    | * 10 {Style.RESET_ALL}|",
+        f"| {match_symbols[5]} {Fore.LIGHTCYAN_EX}| Star        | * 5 {Style.RESET_ALL} |",
         "-" * 28
     ])
 
     free_spin_meter(loss_counter)
-    badge_collection(unlocked_deco)
+    badge_collection(unlocked_deco) # checks this upon returning to the slotmachine.py. else, the missing badges become "?"s
 
 def free_spin_meter(loss_counter):
         meter = "#" * loss_counter
@@ -293,8 +259,31 @@ def badge_collection(unlocked_deco):
         f"      [{heart}  {cake}  {diamond}]"
     ])
 
+symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + Style.RESET_ALL, Fore.LIGHTGREEN_EX + '$' + Style.RESET_ALL,
+           Fore.LIGHTMAGENTA_EX +'!' + Style.RESET_ALL, Fore.YELLOW + '?' + Style.RESET_ALL, Fore.LIGHTCYAN_EX + '*' + Style.RESET_ALL]
+balance = 100
+current_bet = 3
+loss_counter = 0
+os.system('cls')
+unlocked_deco = []
+slot_machine_msg = rainbow_text("Spin To Win!")
 draw_casino_game()
-
+winning_msgs = [
+    "I'm really feeling it!!",
+    "Awww yeah!!",
+    "Woohoo!",
+    "Yippee!",
+    "Now this is podracing!!"
+]
+losing_msgs = [
+    "Aww darn!",
+    "Gahhh! So close!!",
+    "Better luck next time!!",
+    "The next one is mine!",
+    "My wallet is feeling that one....",
+    "Awww man!",
+    "....."
+]
 pygame.mixer.init()
 bgm("music/casinopolis.mp3")
 

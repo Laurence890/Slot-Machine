@@ -110,7 +110,7 @@ def payout(spin_result, bet):
     payout_menu = {}
 
     for i in range(len(symbols)): # iterates over the symbols list and assigns each symbol to a rarity_mult
-        payout_menu = [symbols[i]] = rarity_multiplier[i] # dictionary
+        payout_menu[symbols[i]] = rarity_multiplier[i] # dictionary
 
     if spin_result[0] == spin_result[1] == spin_result[2]:
             return bet * payout_menu[spin_result[0]]
@@ -264,10 +264,8 @@ symbols = [Fore.LIGHTRED_EX + '7' + Style.RESET_ALL, Fore.LIGHTBLUE_EX + '@' + S
 balance = 100
 current_bet = 3
 loss_counter = 0
-os.system('cls')
 unlocked_deco = []
 slot_machine_msg = rainbow_text("Spin To Win!")
-draw_casino_game()
 winning_msgs = [
     "I'm really feeling it!!",
     "Awww yeah!!",
@@ -284,133 +282,137 @@ losing_msgs = [
     "Awww man!",
     "....."
 ]
-pygame.mixer.init()
-bgm("music/casinopolis.mp3")
 
-while 1:
-    clear_row(2,1) # clears the previous balance
+if __name__ == "__main__":
+    os.system('cls')
+    draw_casino_game()
+    pygame.mixer.init()
+    bgm("music/casinopolis.mp3")
 
-    intro_msg = [
-            "Take a chance and spin!",
-            "Let fate decide!",
-            "Feeling lucky today?",
-            "Fortune awaits!",
-            "Let luck do the talking!"
-        ]
-    
-    draw_block(25, 28, [
-        "-" * 53,
-        "|                                                   |",
-        "|                                                   |",
-        f"|{random.choice(intro_msg).center(51)}|",
-        "|                                                   |",
-        "|                                                   |",
-        "-" * 53
-        ])
-    
-    draw_block(1, 1, [
-        "-" * 25,
-        f"Current Balance: {balance}",
-        "                       ",
-        f"Current Bet: {current_bet}",
-        "-" * 25
-    ])
-    
-    move_cursor(23,28) # cursor aligned with slot machine
-    while msvcrt.kbhit():
-        msvcrt.getch()
-    print("\033[?25h", end="", flush=True) # show cursor during menu
-    try:
-        choice = str(input("[ENTER] Spin   [B] Change Bet   [S] Shop   [Q] Quit: "))
+    while 1:
+        clear_row(2,1) # clears the previous balance
 
-        if choice not in ["", "B", "b", "Q", "q", "s", "S"]:
-            print("\033[?25l", end="", flush=True) # hide cursor from menu
-            raise ValueError("Please choose 1 option from the menu!")
-
-        if choice == "":
-            if balance <= 0 and loss_counter < 3:
-                raise ValueError("You're out of credits!")
-
-            elif current_bet > balance and loss_counter < 3:
-                raise ValueError("You don't have enough credits for this bet!")
-            
-            clear_row(23,33) # clears thw menu prompt and prevents the cursor blinking
-        elif choice.capitalize() == "B":
-            clear_row(23,33) # column is 33 to return cursor to menu
-
-            try:
-                new_bet = int(input("Enter new bet: "))
-            except ValueError:
-                print("\033[?25l", end="", flush=True)
-                raise ValueError("Please enter an integer for the bet amount!")
-
-            if new_bet > balance:
-                raise ValueError("You don't have enough credits!")
-
-            elif new_bet <= 0:
-                raise ValueError("Your bet must be greater than zero!")
-
-            current_bet = new_bet
-            
-            clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
-            clear_row(4,1) # update current_bet print statement
-            print(f"Current Bet: {current_bet}")
-
-            continue
-
-        elif choice.upper() == "S":
-            bgm("music/house.mp3")
-            balance, unlocked_deco = shop(balance, unlocked_deco )
-            bgm("music/casinopolis.mp3")
-            os.system('cls')
-            draw_casino_game()
-            continue
-
-        elif choice.upper() == "Q":
-            break
-
-    except ValueError as e:
-            clear_row(23,1) # clears the menu prompt first before printing the error message
-            move_cursor(23, 33)
-            print(e)
-            time.sleep(3)
-            clear_row(23,1)
-            continue
+        intro_msg = [
+                "Take a chance and spin!",
+                "Let fate decide!",
+                "Feeling lucky today?",
+                "Fortune awaits!",
+                "Let luck do the talking!"
+            ]
         
-    if current_bet <= 0:
-        print("Must be greater than 0!")
-        continue
+        draw_block(25, 28, [
+            "-" * 53,
+            "|                                                   |",
+            "|                                                   |",
+            f"|{random.choice(intro_msg).center(51)}|",
+            "|                                                   |",
+            "|                                                   |",
+            "-" * 53
+            ])
+        
+        draw_block(1, 1, [
+            "-" * 25,
+            f"Current Balance: {balance}",
+            "                       ",
+            f"Current Bet: {current_bet}",
+            "-" * 25
+        ])
+        
+        move_cursor(23,28) # cursor aligned with slot machine
+        while msvcrt.kbhit():
+            msvcrt.getch()
+        print("\033[?25h", end="", flush=True) # show cursor during menu
+        try:
+            choice = str(input("[ENTER] Spin   [B] Change Bet   [S] Shop   [Q] Quit: "))
 
-    if loss_counter == 3:
-        free_spin = True
-    else:
-        free_spin = False
+            if choice not in ["", "B", "b", "Q", "q", "s", "S"]:
+                print("\033[?25l", end="", flush=True) # hide cursor from menu
+                raise ValueError("Please choose 1 option from the menu!")
 
-    clear_row(23,33)
-    
-    if free_spin == True:
-        print("\033[?25l", end="", flush=True) # hide cursor
-        loss_counter = 0
+            if choice == "":
+                if balance <= 0 and loss_counter < 3:
+                    raise ValueError("You're out of credits!")
+
+                elif current_bet > balance and loss_counter < 3:
+                    raise ValueError("You don't have enough credits for this bet!")
+                
+                clear_row(23,33) # clears thw menu prompt and prevents the cursor blinking
+            elif choice.capitalize() == "B":
+                clear_row(23,33) # column is 33 to return cursor to menu
+
+                try:
+                    new_bet = int(input("Enter new bet: "))
+                except ValueError:
+                    print("\033[?25l", end="", flush=True)
+                    raise ValueError("Please enter an integer for the bet amount!")
+
+                if new_bet > balance:
+                    raise ValueError("You don't have enough credits!")
+
+                elif new_bet <= 0:
+                    raise ValueError("Your bet must be greater than zero!")
+
+                current_bet = new_bet
+                
+                clear_row(23,33) # clears the menu prompt and prevents the cursor blinking
+                clear_row(4,1) # update current_bet print statement
+                print(f"Current Bet: {current_bet}")
+
+                continue
+
+            elif choice.upper() == "S":
+                bgm("music/house.mp3")
+                balance, unlocked_deco = shop(balance, unlocked_deco )
+                bgm("music/casinopolis.mp3")
+                os.system('cls')
+                draw_casino_game()
+                continue
+
+            elif choice.upper() == "Q":
+                break
+
+        except ValueError as e:
+                clear_row(23,1) # clears the menu prompt first before printing the error message
+                move_cursor(23, 33)
+                print(e)
+                time.sleep(3)
+                clear_row(23,1)
+                continue
+            
+        if current_bet <= 0:
+            print("Must be greater than 0!")
+            continue
+
+        if loss_counter == 3:
+            free_spin = True
+        else:
+            free_spin = False
+
+        clear_row(23,33)
+        
+        if free_spin == True:
+            print("\033[?25l", end="", flush=True) # hide cursor
+            loss_counter = 0
+            free_spin_meter(loss_counter)
+
+            move_cursor(7, 43)
+            print(Fore.LIGHTGREEN_EX + "FREE SPIN!" + Style.RESET_ALL, end="",flush=True)
+
+            time.sleep(2)
+
+            move_cursor(7, 43)
+            print(" " * 30, end="", flush=True)
+
+        else:
+            balance = deduct_balance(balance, current_bet)
+
+        spin_result = spin()
+        animate_spin(spin_result)
+        winnings = payout(spin_result, current_bet)
+
+        if winnings == 0 and not free_spin:
+            loss_counter += 1
         free_spin_meter(loss_counter)
-
-        move_cursor(7, 43)
-        print(Fore.LIGHTGREEN_EX + "FREE SPIN!" + Style.RESET_ALL, end="",flush=True)
-
-        time.sleep(2)
-
-        move_cursor(7, 43)
-        print(" " * 30, end="", flush=True)
-
-    else:
-        balance = deduct_balance(balance, current_bet)
-
-    spin_result = spin()
-    animate_spin(spin_result)
-    winnings = payout(spin_result, current_bet)
-
-    if winnings == 0 and not free_spin:
-        loss_counter += 1
-    free_spin_meter(loss_counter)
-    display_msg(winnings)
-    balance = animate_winnings(balance, winnings)
-    move_cursor(25, 10)
+        display_msg(winnings)
+        balance = animate_winnings(balance, winnings)
+        move_cursor(25, 10)

@@ -4,7 +4,6 @@ from colorama import Fore, Back, Style
 import msvcrt
 import time
 import random
-from slotmachine import move_cursor, clear_row, draw_block
 
 def move_cursor(row, column):
     print(f"\033[{row};{column}H", end="", flush=True)
@@ -27,7 +26,7 @@ def thanks_msg():
 
     time.sleep(3)
 
-def deduct_item(balance, shop_item):
+def deduct_balance(balance, shop_item):
     print("\033[?25l", end="", flush=True) # hide cursor during deduction
     for credits in range(balance, balance - shop_item - 1, -1):
         clear_row(2,1) # cursor aligned with the current balance
@@ -104,7 +103,7 @@ def shop(balance, unlocked_deco):
                     raise ValueError("Don't you have this already?")
 
                 elif balance >= heart:
-                    balance = deduct_item(balance, heart)
+                    balance = deduct_balance(balance, heart)
                     thanks_msg()
                     unlocked_deco.append("❤️")
                     continue
@@ -114,10 +113,10 @@ def shop(balance, unlocked_deco):
             elif choice.upper() == "C":
                  clear_row(23,1)
                  if "🍰" in unlocked_deco:
-                     raise ValueError("The cake is a lie...")
+                     raise ValueError("Don't be greedy now!")
 
                  elif balance >= cake:
-                     balance = deduct_item(balance, cake)
+                     balance = deduct_balance(balance, cake)
                      thanks_msg()
                      unlocked_deco.append("🍰")
                      continue
@@ -131,7 +130,7 @@ def shop(balance, unlocked_deco):
                      raise ValueError("Yeah, nice try.")
                  
                  elif balance >= diamond:
-                    balance = deduct_item(balance, diamond)
+                    balance = deduct_balance(balance, diamond)
                     thanks_msg()
                     unlocked_deco.append("💎")
                     continue
